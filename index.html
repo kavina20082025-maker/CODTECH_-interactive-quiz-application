@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyberpunk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindPulse - Interactive Gamified Quiz Web App</title>
+  <meta name="description"
+    content="Engaging, responsive, gamified quiz platform with streaks, lives, custom themes, analytics, and custom certificates.">
+
+  <!-- Favicon placeholder -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Canvas Confetti for Achievements -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+  <!-- Animated Background Shapes -->
+  <div class="bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+
+  <!-- App Container -->
+  <div class="app-layout">
+
+    <!-- Top Header Navigation -->
+    <header class="app-header glass-card">
+      <div class="logo" id="logo-home-btn">
+        <span class="logo-icon"><i class="fa-solid fa-brain"></i></span>
+        <h1>Mind<span>Pulse</span></h1>
+      </div>
+
+      <!-- Top Actions / Indicators -->
+      <div class="header-actions">
+        <!-- Coin Wallet -->
+        <div class="wallet-badge" id="wallet-badge" title="Your Coins. Correct answers give you coins!">
+          <i class="fa-solid fa-coins text-gold"></i>
+          <span id="header-coins">0</span>
+        </div>
+
+        <!-- Streak Indicator -->
+        <div class="streak-badge" id="streak-badge" style="display: none;" title="Current Streak!">
+          <i class="fa-solid fa-fire text-orange"></i>
+          <span id="header-streak">0</span>
+        </div>
+
+        <!-- Lives Counter -->
+        <div class="lives-badge" id="lives-badge" style="display: none;" title="Lives Left">
+          <div id="lives-hearts-container">
+            <!-- Dynamically populated hearts -->
+          </div>
+        </div>
+
+        <!-- Theme Quick Toggle -->
+        <button id="theme-quick-toggle" class="header-btn" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <!-- Sidebar Hamburger for Mobile -->
+        <button id="mobile-menu-toggle" class="header-btn mobile-only" title="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Layout Container -->
+    <div class="main-container">
+
+      <!-- Sidebar Navigation -->
+      <aside class="app-sidebar glass-card" id="app-sidebar">
+        <!-- Profile Mini Widget -->
+        <div class="profile-widget">
+          <div class="profile-avatar">
+            <i class="fa-solid fa-user-astronaut"></i>
+          </div>
+          <div class="profile-info">
+            <h3 id="sidebar-username">Explorer</h3>
+            <p id="sidebar-level">Level 1 Novice</p>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="sidebar-nav">
+          <button class="nav-link active" data-screen="screen-home" id="nav-home">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+          </button>
+          <button class="nav-link" data-screen="screen-dashboard" id="nav-dashboard">
+            <i class="fa-solid fa-chart-simple"></i>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-link" data-screen="screen-leaderboard" id="nav-leaderboard">
+            <i class="fa-solid fa-trophy"></i>
+            <span>Leaderboard</span>
+          </button>
+          <button class="nav-link" data-screen="screen-history" id="nav-history">
+            <i class="fa-solid fa-history"></i>
+            <span>Quiz History</span>
+          </button>
+          <button class="nav-link" data-screen="screen-settings" id="nav-settings">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+          <p>© 2026 MindPulse</p>
+          <div class="offline-indicator" id="offline-indicator">
+            <i class="fa-solid fa-wifi"></i> <span>Online</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Screen Area -->
+      <main class="content-view" id="content-view">
+
+        <!-- ==============================================
+             SCREEN: HOME / CATEGORY PICKER
+             ============================================== -->
+        <section id="screen-home" class="app-screen active">
+          <!-- Hero Banner -->
+          <div class="hero-banner glass-card">
+            <div class="hero-content">
+              <h2>Challenge Your Limits!</h2>
+              <p>Learn faster, earn coins, build streaks, and grab certificates of excellence.</p>
+              <div class="hero-buttons">
+                <button class="btn btn-primary btn-glow" id="hero-quickstart-btn">
+                  <i class="fa-solid fa-bolt"></i> Quick Start Quiz
+                </button>
+                <button class="btn btn-outline" id="hero-challenge-btn">
+                  <i class="fa-solid fa-gift"></i> Daily Challenge
+                </button>
+              </div>
+            </div>
+            <div class="hero-image">
+              <i class="fa-solid fa-graduation-cap animated-float"></i>
+            </div>
+          </div>
+
+          <!-- Daily Challenge Widget (if active) -->
+          <div class="daily-widget glass-card" id="daily-challenge-widget">
+            <div class="daily-info">
+              <div class="daily-badge"><i class="fa-solid fa-star"></i> DAILY CHALLENGE</div>
+              <h3>Today's Brain Booster</h3>
+              <p>Complete a random 10-question mixed quiz. <strong>Reward: 100 bonus coins!</strong></p>
+            </div>
+            <button class="btn btn-accent" id="start-daily-btn">
+              <i class="fa-solid fa-play"></i> Play Challenge
+            </button>
+          </div>
+
+          <!-- Selection Controls -->
+          <div class="selection-controls">
+            <!-- Difficulty Selector -->
+            <div class="difficulty-picker glass-card">
+              <h3>Select Difficulty</h3>
+              <div class="difficulty-options">
+                <label class="diff-btn diff-easy active">
+                  <input type="radio" name="difficulty" value="easy" checked>
+                  <span class="indicator"></span>
+                  <span class="label">Easy</span>
+                </label>
+                <label class="diff-btn diff-medium">
+                  <input type="radio" name="difficulty" value="medium">
+                  <span class="indicator"></span>
+                  <span class="label">Medium</span>
+                </label>
+                <label class="diff-btn diff-hard">
+                  <input type="radio" name="difficulty" value="hard">
+                  <span class="indicator"></span>
+                  <span class="label">Hard</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz Categories Section -->
+          <div class="section-header">
+            <h3>Explore Categories</h3>
+            <p>Select a topic to start testing your knowledge</p>
+          </div>
+
+          <div class="categories-grid" id="categories-grid">
+            <!-- Category cards will be injected dynamically -->
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: ACTIVE QUIZ VIEW
+             ============================================== -->
+        <section id="screen-quiz" class="app-screen">
+          <div class="quiz-layout">
+
+            <!-- Quiz Left: Nav panel & Timer -->
+            <div class="quiz-left-panel">
+              <!-- Circular Timer and Controls Card -->
+              <div class="timer-card glass-card">
+                <div class="timer-circle-container">
+                  <svg class="timer-svg" viewBox="0 0 100 100">
+                    <circle class="timer-bg" cx="50" cy="50" r="45"></circle>
+                    <circle class="timer-progress" id="timer-progress" cx="50" cy="50" r="45"></circle>
+                  </svg>
+                  <div class="timer-text" id="timer-text">00:30</div>
+                </div>
+
+                <div class="quiz-controls-row">
+                  <button id="quiz-pause-btn" class="btn btn-icon-round" title="Pause Quiz">
+                    <i class="fa-solid fa-pause"></i>
+                  </button>
+                  <button id="quiz-bookmark-btn" class="btn btn-icon-round" title="Bookmark Question">
+                    <i class="fa-regular fa-bookmark"></i>
+                  </button>
+                  <button id="quiz-volume-btn" class="btn btn-icon-round" title="Mute Audio Effects">
+                    <i class="fa-solid fa-volume-high"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Question Navigation Matrix -->
+              <div class="nav-matrix-card glass-card">
+                <h4>Questions Map</h4>
+                <div class="matrix-grid" id="matrix-grid">
+                  <!-- Injected numbers 1..10 -->
+                </div>
+                <div class="matrix-legend">
+                  <span><span class="legend-dot current"></span> Current</span>
+                  <span><span class="legend-dot correct"></span> Correct</span>
+                  <span><span class="legend-dot wrong"></span> Wrong</span>
+                  <span><span class="legend-dot unread"></span> Unanswered</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quiz Right: The Active Card -->
+            <div class="quiz-right-panel">
+              <div class="quiz-progress-bar-container glass-card">
+                <div class="progress-info">
+                  <span id="quiz-category-title">Programming</span>
+                  <span id="quiz-question-number">Question 1 of 10</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-bar-fill" id="progress-bar-fill" style="width: 10%;"></div>
+                </div>
+              </div>
+
+              <!-- Main Interactive Question Card -->
+              <div class="question-card glass-card" id="question-card">
+                <!-- Badges Row -->
+                <div class="card-badges">
+                  <span class="badge badge-category" id="q-badge-category">HTML</span>
+                  <span class="badge badge-difficulty" id="q-badge-difficulty">Easy</span>
+                </div>
+
+                <!-- Live Streak Combos -->
+                <div class="streak-combo-panel" id="streak-combo-panel" style="display:none;">
+                  <span class="animated-pulse"><i class="fa-solid fa-fire"></i> <span id="combo-count">2</span>x Combo
+                    Streak!</span>
+                </div>
+
+                <!-- Question Text -->
+                <h3 class="question-text" id="question-text">
+                  Loading question text...
+                </h3>
+
+                <!-- Specialized Elements (Audio Player / Images / Puzzles) -->
+
+                <!-- Audio Question Area -->
+                <div class="special-quiz-container" id="audio-question-container" style="display: none;">
+                  <div class="audio-control-box">
+                    <button id="play-quiz-audio-btn" class="btn btn-accent btn-glow">
+                      <i class="fa-solid fa-play"></i> Play Sound Clue
+                    </button>
+                    <p class="audio-status-text">Click to listen to synthesized sound frequencies.</p>
+                  </div>
+                </div>
+
+                <!-- Drag-and-Drop Matching Container -->
+                <div class="special-quiz-container" id="drag-match-container" style="display: none;">
+                  <div class="matching-puzzles-layout">
+                    <div class="matching-source-list" id="match-items-source">
+                      <!-- Draggable list items -->
+                    </div>
+                    <div class="matching-target-list" id="match-items-targets">
+                      <!-- Drop zones with static items -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Drag-and-Drop Ordering Container -->
+                <div class="special-quiz-container" id="drag-order-container" style="display: none;">
+                  <p class="helper-instructions">Drag items into the correct chronological order (top is first, bottom
+                    is last):</p>
+                  <ul class="order-list" id="order-items-list">
+                    <!-- Sortable list items -->
+                  </ul>
+                </div>
+
+                <!-- Standard Multiple Choice Options List -->
+                <div class="options-list" id="options-list">
+                  <!-- Dynamically populated option buttons -->
+                </div>
+
+                <!-- Explanation Panel (revealed post-submission) -->
+                <div class="explanation-box" id="explanation-box" style="display: none;">
+                  <div class="explanation-title">
+                    <span id="explanation-status-icon"><i class="fa-solid fa-circle-check"></i></span>
+                    <h4 id="explanation-status-text">Correct!</h4>
+                  </div>
+                  <p id="explanation-text-content">
+                    This is where the detailed explanation of the question goes.
+                  </p>
+                </div>
+
+                <!-- Footer Action Buttons -->
+                <div class="question-card-footer">
+                  <button class="btn btn-secondary" id="hint-btn">
+                    <i class="fa-solid fa-lightbulb"></i> Use Hint (Costs 20 🪙)
+                  </button>
+                  <button class="btn btn-primary" id="next-question-btn" disabled>
+                    Next Question <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: QUIZ RESULT SCREEN
+             ============================================== -->
+        <section id="screen-result" class="app-screen">
+          <div class="result-container glass-card">
+            <!-- Large Celebration Emoji/Icon -->
+            <div class="result-badge-showcase">
+              <span id="result-emoji" class="celebration-emoji">🏆</span>
+            </div>
+
+            <h2 id="result-title">Excellent Job!</h2>
+            <p class="result-subtitle">You have completed the <span id="result-category">Programming</span> quiz on
+              <span id="result-diff">Easy</span>.
+            </p>
+
+            <!-- Numeric Score Callout -->
+            <div class="score-display">
+              <span class="score-num" id="result-score-ratio">8 / 10</span>
+              <span class="score-percent" id="result-score-percent">80% Accuracy</span>
+            </div>
+
+            <!-- Stats grid -->
+            <div class="result-stats-grid">
+              <div class="stat-card">
+                <i class="fa-solid fa-coins text-gold"></i>
+                <div class="stat-val" id="result-coins-earned">+0</div>
+                <div class="stat-label">Coins Earned</div>
+              </div>
+              <div class="stat-card">
+                <i class="fa-solid fa-fire text-orange"></i>
+                <div class="stat-val" id="result-max-streak">0</div>
+                <div class="stat-label">Max Streak</div>
+              </div>
+              <div class="stat-card">
+                <i class="fa-solid fa-hourglass-half text-cyan"></i>
+                <div class="stat-val" id="result-time-taken">0:00</div>
+                <div class="stat-label">Total Time</div>
+              </div>
+              <div class="stat-card">
+                <i class="fa-solid fa-heart-crack text-red"></i>
+                <div class="stat-val" id="result-lives-left">3 / 3</div>
+                <div class="stat-label">Lives Retained</div>
+              </div>
+            </div>
+
+            <!-- Unlocked Badges Section -->
+            <div class="unlocked-badges-container" id="unlocked-badges-container" style="display: none;">
+              <h4><i class="fa-solid fa-award"></i> Badges Unlocked!</h4>
+              <div class="badge-row" id="result-badges-row">
+                <!-- Badge chips -->
+              </div>
+            </div>
+
+            <!-- Navigation Actions -->
+            <div class="result-actions">
+              <button class="btn btn-primary btn-glow" id="result-restart-btn">
+                <i class="fa-solid fa-rotate-left"></i> Play Again
+              </button>
+              <button class="btn btn-secondary" id="result-review-btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Review Answers
+              </button>
+              <button class="btn btn-accent" id="result-certificate-btn">
+                <i class="fa-solid fa-file-signature"></i> Claim Certificate
+              </button>
+              <button class="btn btn-outline" id="result-share-btn">
+                <i class="fa-solid fa-share-nodes"></i> Share Results
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: ANALYTICS DASHBOARD
+             ============================================== -->
+        <section id="screen-dashboard" class="app-screen">
+          <div class="section-header-row">
+            <div>
+              <h2>User Analytics Dashboard</h2>
+              <p>Analyze your progress, accuracy, and study metrics over time.</p>
+            </div>
+            <button class="btn btn-secondary" id="dashboard-refresh-btn">
+              <i class="fa-solid fa-sync"></i> Refresh Data
+            </button>
+          </div>
+
+          <!-- Overall Stats Summary Blocks -->
+          <div class="dashboard-stats-row">
+            <div class="dash-stat-block glass-card">
+              <div class="stat-icon bg-blue"><i class="fa-solid fa-graduation-cap"></i></div>
+              <div class="stat-details">
+                <h4 id="dash-quizzes-taken">0</h4>
+                <p>Total Quizzes Taken</p>
+              </div>
+            </div>
+            <div class="dash-stat-block glass-card">
+              <div class="stat-icon bg-yellow"><i class="fa-solid fa-star"></i></div>
+              <div class="stat-details">
+                <h4 id="dash-highest-accuracy">0%</h4>
+                <p>Highest Accuracy</p>
+              </div>
+            </div>
+            <div class="dash-stat-block glass-card">
+              <div class="stat-icon bg-green"><i class="fa-solid fa-bullseye"></i></div>
+              <div class="stat-details">
+                <h4 id="dash-avg-accuracy">0%</h4>
+                <p>Average Accuracy</p>
+              </div>
+            </div>
+            <div class="dash-stat-block glass-card">
+              <div class="stat-icon bg-purple"><i class="fa-solid fa-award"></i></div>
+              <div class="stat-details">
+                <h4 id="dash-badges-unlocked">0</h4>
+                <p>Badges Unlocked</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid of Analytics Charts -->
+          <div class="charts-grid">
+            <!-- Chart 1: Performance by Category -->
+            <div class="chart-card glass-card">
+              <h3>Performance by Category</h3>
+              <div class="chart-wrapper">
+                <canvas id="categoryChart"></canvas>
+              </div>
+            </div>
+            <!-- Chart 2: Recent Quizzes Trend -->
+            <div class="chart-card glass-card">
+              <h3>Recent Quizzes History</h3>
+              <div class="chart-wrapper">
+                <canvas id="historyChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Achievement Badges Showcase -->
+          <div class="achievements-showcase-section glass-card">
+            <h3><i class="fa-solid fa-trophy text-gold"></i> Achievement Badges</h3>
+            <p>Earn badges by setting streaks, scoring 100%, and practicing daily.</p>
+            <div class="badges-showcase-grid" id="badges-showcase-grid">
+              <!-- Dynamically populated lists of badges, showing locked vs unlocked -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: LEADERBOARD
+             ============================================== -->
+        <section id="screen-leaderboard" class="app-screen">
+          <div class="leaderboard-layout">
+            <!-- Leaderboard Table Panel -->
+            <div class="leaderboard-table-panel glass-card">
+              <div class="panel-header">
+                <h2>🏆 Hall of Fame</h2>
+                <p>See where you stand among the community champions</p>
+              </div>
+
+              <!-- Filter Tabs -->
+              <div class="leaderboard-tabs">
+                <button class="lead-tab active" data-filter="all">All Categories</button>
+                <button class="lead-tab" data-filter="programming">Programming</button>
+                <button class="lead-tab" data-filter="science">Science</button>
+                <button class="lead-tab" data-filter="gk">General Knowledge</button>
+              </div>
+
+              <!-- Leaderboard Table -->
+              <div class="table-container">
+                <table class="leaderboard-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Player Name</th>
+                      <th>Category</th>
+                      <th>Score</th>
+                      <th>Accuracy</th>
+                      <th>Speed</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leaderboard-rows">
+                    <!-- Dynamic Rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Side Card: Your Top Scores -->
+            <div class="leaderboard-side-panel">
+              <div class="glass-card personal-stats-leaderboard">
+                <h3>Your Rank Status</h3>
+                <div class="personal-rank-hero">
+                  <div class="rank-circle">
+                    <span id="user-rank-val">#--</span>
+                  </div>
+                  <h4>Global Rank</h4>
+                </div>
+                <hr>
+                <div class="rank-stats-list">
+                  <div class="rank-stat-item">
+                    <span>Rank Points</span>
+                    <span id="rank-points-val">0 XP</span>
+                  </div>
+                  <div class="rank-stat-item">
+                    <span>Coins Wallet</span>
+                    <span id="rank-coins-val">0 🪙</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: QUIZ HISTORY
+             ============================================== -->
+        <section id="screen-history" class="app-screen">
+          <div class="section-header-row">
+            <div>
+              <h2>Quiz History Log</h2>
+              <p>Browse through your historical quiz attempts and certificates.</p>
+            </div>
+            <button class="btn btn-outline" id="clear-history-btn">
+              <i class="fa-solid fa-trash"></i> Clear All History
+            </button>
+          </div>
+
+          <div class="history-list-container glass-card">
+            <div class="table-container">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Date & Time</th>
+                    <th>Category</th>
+                    <th>Difficulty</th>
+                    <th>Score Ratio</th>
+                    <th>Accuracy</th>
+                    <th>Streak</th>
+                    <th>Time Spent</th>
+                    <th>Certificate</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-rows">
+                  <!-- Injected from localStorage -->
+                </tbody>
+              </table>
+            </div>
+            <!-- Empty state -->
+            <div class="empty-state" id="history-empty-state" style="display: none;">
+              <i class="fa-solid fa-folder-open"></i>
+              <h4>No Quiz Attempts Found</h4>
+              <p>You haven't completed any quizzes yet. Start a new quiz to populate your history.</p>
+              <button class="btn btn-primary" id="history-start-now-btn">Start Quiz</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: SETTINGS
+             ============================================== -->
+        <section id="screen-settings" class="app-screen">
+          <div class="settings-grid">
+
+            <!-- Card 1: User Profile Settings -->
+            <div class="settings-card glass-card">
+              <h3><i class="fa-solid fa-user-edit"></i> Profile Settings</h3>
+              <form id="profile-settings-form" class="settings-form">
+                <div class="form-group">
+                  <label for="settings-username-input">Player Username</label>
+                  <input type="text" id="settings-username-input" placeholder="Enter username..." maxlength="15"
+                    required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+              </form>
+            </div>
+
+            <!-- Card 2: Aesthetic Themes Selector -->
+            <div class="settings-card glass-card">
+              <h3><i class="fa-solid fa-palette"></i> Theme Customizer</h3>
+              <p>Switch visual styles of the application. Neon and Cyberpunk can be unlocked using Coins!</p>
+              <div class="theme-customizer-grid" id="theme-selector-grid">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Card 3: Game Mechanics & sound -->
+            <div class="settings-card glass-card">
+              <h3><i class="fa-solid fa-toggle-on"></i> Sound & Gameplay Settings</h3>
+              <div class="options-toggles-list">
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <h4>Sound Effects</h4>
+                    <p>Play chime on correct answer, buzz on incorrect, and count-downs.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settings-sound-toggle" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <h4>Time Attacks</h4>
+                    <p>Allow timer constraints for questions. Turning this off disables Leaderboards.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settings-timer-toggle" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <h4>Lives Constraint</h4>
+                    <p>Use the 3-lives failure rule. Turning this off disables coins rewards.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settings-lives-toggle" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Data administration -->
+            <div class="settings-card glass-card border-danger">
+              <h3 class="text-red"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h3>
+              <p>Resetting deletes all local storage profiles, scores, achievements, history, and coin purses. This
+                cannot be undone.</p>
+              <div class="danger-zone-actions">
+                <button class="btn btn-danger" id="reset-game-data-btn">
+                  <i class="fa-solid fa-trash-can"></i> Reset All Application Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: CLAIM CERTIFICATE SCREEN
+             ============================================== -->
+        <section id="screen-certificate" class="app-screen">
+          <div class="certificate-flow-layout">
+            <div class="certificate-controls glass-card">
+              <h3>🎓 Certificate Claim Desk</h3>
+              <p>Congratulations on passing the quiz! Fill in your name to print or download your official Certificate
+                of Completion.</p>
+
+              <div class="form-group">
+                <label for="certificate-name-input">Recipient Name</label>
+                <input type="text" id="certificate-name-input" placeholder="Your Full Name..." maxlength="30"
+                  value="Quiz Champion">
+              </div>
+
+              <div class="certificate-meta-info">
+                <p><strong>Quiz Topic:</strong> <span id="cert-meta-topic">Programming</span></p>
+                <p><strong>Difficulty:</strong> <span id="cert-meta-diff">Easy</span></p>
+                <p><strong>Accuracy Score:</strong> <span id="cert-meta-score">90%</span></p>
+                <p><strong>Date Awarded:</strong> <span id="cert-meta-date">June 15, 2026</span></p>
+              </div>
+
+              <div class="cert-actions-column">
+                <button class="btn btn-primary btn-glow" id="download-cert-img-btn">
+                  <i class="fa-solid fa-download"></i> Save as PNG Image
+                </button>
+                <button class="btn btn-secondary" id="download-cert-pdf-btn">
+                  <i class="fa-solid fa-print"></i> Print / Save as PDF
+                </button>
+                <button class="btn btn-outline" id="cert-back-btn">
+                  <i class="fa-solid fa-arrow-left"></i> Back to Results
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Certificate Render Canvas -->
+            <div class="certificate-preview-box glass-card">
+              <h4>Preview (Interactive Canvas)</h4>
+              <div class="canvas-wrapper">
+                <canvas id="certificateCanvas" width="800" height="600"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             SCREEN: DETAILED ANSWERS REVIEW
+             ============================================== -->
+        <section id="screen-review" class="app-screen">
+          <div class="section-header-row">
+            <div>
+              <h2>Detailed Answers Review</h2>
+              <p>Study the correct answers, analyze mistakes, and read code/explanation tips.</p>
+            </div>
+            <button class="btn btn-primary" id="review-close-btn">
+              <i class="fa-solid fa-arrow-left"></i> Return to Results
+            </button>
+          </div>
+
+          <div class="review-questions-list" id="review-questions-list">
+            <!-- Question Review Cards will be injected dynamically -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Pause Overlay -->
+  <div class="modal-overlay" id="quiz-pause-modal">
+    <div class="modal-card glass-card">
+      <div class="modal-icon"><i class="fa-solid fa-circle-pause animated-pulse text-cyan"></i></div>
+      <h2>Quiz Paused</h2>
+      <p>Your timer is frozen. Take a breath and resume when you are ready.</p>
+      <div class="modal-buttons">
+        <button class="btn btn-primary btn-glow" id="pause-resume-btn">
+          <i class="fa-solid fa-play"></i> Resume Quiz
+        </button>
+        <button class="btn btn-danger" id="pause-exit-btn">
+          <i class="fa-solid fa-right-from-bracket"></i> Exit Quiz (Lose Progress)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Out of Lives Overlay -->
+  <div class="modal-overlay" id="quiz-gameover-modal">
+    <div class="modal-card glass-card border-danger">
+      <div class="modal-icon"><i class="fa-solid fa-heart-crack text-red animated-bounce"></i></div>
+      <h2 class="text-red">Game Over!</h2>
+      <p>You ran out of lives (hearts). Practice makes perfect! Try again or review your current answers.</p>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="gameover-restart-btn">
+          <i class="fa-solid fa-rotate-left"></i> Retry Quiz
+        </button>
+        <button class="btn btn-secondary" id="gameover-exit-btn">
+          <i class="fa-solid fa-house"></i> Home Screen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Synthesized Sound Alerts -->
+  <!-- Synthesized using Web Audio API in app.js -->
+
+  <!-- App Core JS Modules -->
+  <script type="module" src="app.js"></script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(registration => {
+            console.log('SW registered with scope:', registration.scope);
+          })
+          .catch(error => {
+            console.log('SW registration failed:', error);
+          });
+      });
+    }
+  </script>
+</body>
+
+</html>
